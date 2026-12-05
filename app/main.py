@@ -39,6 +39,10 @@ def listar_tarefas() -> list[TarefaDados]:
 
 @app.get("/tarefas/{tarefa_id}")
 def obter_tarefa(tarefa_id: int) -> TarefaDados:
+    return _buscar_tarefa(tarefa_id)
+
+
+def _buscar_tarefa(tarefa_id: int) -> TarefaDados:
     tarefa = _tarefas.get(tarefa_id)
     if tarefa is None:
         raise HTTPException(status_code=404, detail="Tarefa não encontrada")
@@ -47,9 +51,7 @@ def obter_tarefa(tarefa_id: int) -> TarefaDados:
 
 @app.put("/tarefas/{tarefa_id}")
 def atualizar_tarefa(tarefa_id: int, atualizacao: TarefaUpdate) -> TarefaDados:
-    tarefa = _tarefas.get(tarefa_id)
-    if tarefa is None:
-        raise HTTPException(status_code=404, detail="Tarefa não encontrada")
+    tarefa = _buscar_tarefa(tarefa_id)
     tarefa["titulo"] = atualizacao.titulo
     tarefa["concluida"] = atualizacao.concluida
     return tarefa
