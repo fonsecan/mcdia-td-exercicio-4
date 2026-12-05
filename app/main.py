@@ -4,7 +4,8 @@ from pydantic import BaseModel
 app = FastAPI(title="API de tarefas", version="1.0.0")
 
 # Armazenamento em memória: reiniciar o processo limpa as tarefas.
-_tarefas: dict[int, dict[str, int | str | bool]] = {}
+TarefaDados = dict[str, int | str | bool]
+_tarefas: dict[int, TarefaDados] = {}
 _proximo_id = 1
 
 
@@ -23,7 +24,7 @@ def health() -> dict[str, str]:
 
 
 @app.post("/tarefas", status_code=201)
-def criar_tarefa(tarefa: TarefaIn) -> dict[str, int | str | bool]:
+def criar_tarefa(tarefa: TarefaIn) -> TarefaDados:
     global _proximo_id
     nova = {"id": _proximo_id, "titulo": tarefa.titulo, "concluida": False}
     _tarefas[_proximo_id] = nova
@@ -32,12 +33,12 @@ def criar_tarefa(tarefa: TarefaIn) -> dict[str, int | str | bool]:
 
 
 @app.get("/tarefas")
-def listar_tarefas() -> list[dict[str, int | str | bool]]:
+def listar_tarefas() -> list[TarefaDados]:
     return list(_tarefas.values())
 
 
 @app.get("/tarefas/{tarefa_id}")
-def obter_tarefa(tarefa_id: int) -> dict[str, int | str | bool]:
+def obter_tarefa(tarefa_id: int) -> TarefaDados:
     tarefa = _tarefas.get(tarefa_id)
     if tarefa is None:
         raise HTTPException(status_code=404, detail="Tarefa não encontrada")
@@ -45,7 +46,7 @@ def obter_tarefa(tarefa_id: int) -> dict[str, int | str | bool]:
 
 
 @app.put("/tarefas/{tarefa_id}")
-def atualizar_tarefa(tarefa_id: int, atualizacao: TarefaUpdate) -> dict[str, int | str | bool]:
+def atualizar_tarefa(tarefa_id: int, atualizacao: TarefaUpdate) -> TarefaDados:
     tarefa = _tarefas.get(tarefa_id)
     if tarefa is None:
         raise HTTPException(status_code=404, detail="Tarefa não encontrada")
